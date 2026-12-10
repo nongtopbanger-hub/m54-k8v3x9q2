@@ -1238,6 +1238,13 @@
     if (zagsResetBtn) {
       zagsResetBtn.addEventListener('click', resetZagsCeremony);
     }
+    if (zagsCertFrame) {
+      zagsCertFrame.addEventListener('click', function (e) {
+        if (zagsStamped) return;
+        if (e.target.closest('#stamp-btn') || e.target.closest('#zags-reset-btn')) return;
+        playZagsVoicePrompt();
+      });
+    }
 
     // 4.5 ШКАФ (цитата от мамы Иры, «Миша» и «не разбудить его»)
     const wardrobeBox = document.getElementById('wardrobe-box');

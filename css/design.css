@@ -58,11 +58,11 @@
 }
 
 html {
-  scroll-behavior: smooth;
   font-size: 16px;
   background: var(--bg-obsidian);
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
+  overscroll-behavior-y: none;
 }
 
 body {
@@ -145,12 +145,11 @@ button:focus-visible,
 
 .film-grain {
   position: fixed;
-  inset: -40%;
+  inset: 0;
   z-index: 80;
   pointer-events: none;
-  opacity: 0.04;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  animation: grainShift 0.6s steps(2) infinite;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 @keyframes grainShift {
@@ -293,9 +292,7 @@ h1,
   gap: 9px;
   padding: 13px 18px;
   border-radius: var(--r-sm);
-  background: var(--glass-bg);
-  backdrop-filter: blur(20px) saturate(135%);
-  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  background: rgba(24, 19, 16, 0.88);
   border: 1px solid var(--glass-border-strong);
   color: var(--ink-light);
   font-size: 0.92rem;
@@ -448,9 +445,7 @@ h1,
   margin-top: 22px;
   padding: 15px 16px;
   border-radius: var(--r-md);
-  background: var(--glass-bg);
-  backdrop-filter: blur(20px) saturate(135%);
-  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  background: rgba(24, 19, 16, 0.88);
   border: 1px solid var(--glass-border);
   display: flex;
   align-items: center;
@@ -608,7 +603,7 @@ h1,
 .pin-stage--cinema {
   position: sticky;
   top: 0;
-  height: 100dvh;
+  height: var(--stable-vh, 100svh);
   width: 100%;
   overflow: hidden;
   background: var(--bg-obsidian);
@@ -708,9 +703,7 @@ h1,
   gap: 14px;
   padding: 14px 16px;
   border-radius: var(--r-md);
-  background: var(--glass-bg);
-  backdrop-filter: blur(20px) saturate(135%);
-  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  background: rgba(24, 19, 16, 0.88);
   border: 1px solid var(--glass-border);
 }
 
@@ -1353,9 +1346,7 @@ h1,
   gap: 4px;
   padding: 4px;
   border-radius: 14px;
-  background: var(--glass-bg);
-  backdrop-filter: blur(20px) saturate(135%);
-  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  background: rgba(24, 19, 16, 0.88);
   border: 1px solid var(--glass-border);
   margin-bottom: 18px;
 }
@@ -1582,8 +1573,7 @@ h1,
   top: 10px;
   padding: 4px 10px;
   border-radius: var(--r-pill);
-  background: rgba(12, 10, 9, 0.72);
-  backdrop-filter: blur(12px);
+  background: rgba(12, 10, 9, 0.84);
   border: 1px solid rgba(255, 244, 228, 0.14);
   font-size: 0.68rem;
   font-weight: 600;
@@ -1628,9 +1618,7 @@ h1,
 .potato-arena {
   padding: 22px 16px 18px;
   border-radius: var(--r-md);
-  background: var(--glass-bg);
-  backdrop-filter: blur(20px) saturate(135%);
-  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  background: rgba(24, 19, 16, 0.88);
   border: 1px solid var(--glass-border-strong);
   text-align: center;
 }
@@ -1858,9 +1846,19 @@ h1,
 .gp-black--4 { left: 71.4%; }
 .gp-black--5 { left: 85.7%; }
 
+/* Dedicated breathing room around ZAGS so it isolates cleanly on mobile */
+.scene-block--zags {
+  min-height: calc(var(--stable-vh, 100svh) * 0.78);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 64px !important;
+  padding-bottom: 64px !important;
+}
+
 /* Wedding ZAGS Ceremony Scene (Certificate + Animated Answer Button + Refresh) */
 .wedding-scene {
-  margin-top: 12px;
+  margin-top: 0;
   padding: 22px 16px 20px;
   border-radius: var(--r-lg);
   background: var(--paper-bright);
@@ -2439,9 +2437,7 @@ h1,
 
 /* 2 & 3. Glass Artifacts */
 .artifact-card--glass {
-  background: var(--glass-bg);
-  backdrop-filter: blur(20px) saturate(135%);
-  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  background: rgba(24, 19, 16, 0.88);
   border: 1px solid var(--glass-border);
   color: var(--ink-light);
 }
@@ -2495,8 +2491,7 @@ h1,
   transform: translateX(-50%);
   padding: 5px 12px;
   border-radius: var(--r-pill);
-  background: rgba(12, 10, 9, 0.72);
-  backdrop-filter: blur(10px);
+  background: rgba(12, 10, 9, 0.84);
   border: 1px solid rgba(255, 244, 228, 0.15);
   color: #EBD09B;
   font-size: 0.74rem;
@@ -2730,9 +2725,7 @@ h1,
   bottom: 10px;
   padding: 5px 11px;
   border-radius: var(--r-pill);
-  background: rgba(12, 10, 9, 0.72);
-  backdrop-filter: blur(14px) saturate(135%);
-  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  background: rgba(12, 10, 9, 0.84);
   border: 1px solid rgba(255, 244, 228, 0.12);
   color: var(--ink-light);
   font-size: 0.7rem;
@@ -2846,9 +2839,7 @@ h1,
   text-align: center;
   padding: 26px 20px;
   border-radius: var(--r-md);
-  background: rgba(12, 10, 9, 0.82);
-  backdrop-filter: blur(20px) saturate(135%);
-  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  background: rgba(12, 10, 9, 0.90);
   border: 1px solid rgba(255, 244, 228, 0.13);
   max-width: 316px;
   margin: 16px;

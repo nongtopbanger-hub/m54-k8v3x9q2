@@ -19,6 +19,26 @@
   let reelRafId = null;
   let lastFrameTime = 0;
 
+  // Lock viewport height in exact pixels so mobile address-bar collapse/expand NEVER shifts scroll!
+  let lastViewportWidth = window.innerWidth || document.documentElement.clientWidth || 390;
+  let stableVh = Math.max(520, window.innerHeight || document.documentElement.clientHeight || 740);
+
+  function applyStableVh(force) {
+    const curW = window.innerWidth || document.documentElement.clientWidth || 390;
+    if (!force && Math.abs(curW - lastViewportWidth) < 20) {
+      return false; // Ignore vertical mobile address-bar resize noise!
+    }
+    lastViewportWidth = curW;
+    stableVh = Math.max(520, window.innerHeight || document.documentElement.clientHeight || 740);
+    document.documentElement.style.setProperty('--stable-vh', `${stableVh}px`);
+    for (let i = 0; i < REELS.length; i++) {
+      const r = REELS[i];
+      r.track.style.height = `${Math.round(stableVh + Math.max(0, r.total - 1) * Math.round(stableVh * 0.42))}px`;
+    }
+    return true;
+  }
+  applyStableVh(true);
+
   function clamp(val, min, max) {
     return val < min ? min : val > max ? max : val;
   }
@@ -34,9 +54,8 @@
 
   function computeReelTargetF(reel) {
     if (reel.total <= 1) return 0;
-    const vh = window.innerHeight || document.documentElement.clientHeight || 1;
     const rect = reel.track.getBoundingClientRect();
-    const scrollable = Math.max(1, reel.track.offsetHeight - vh);
+    const scrollable = Math.max(1, reel.track.offsetHeight - stableVh);
     const progress = clamp(-rect.top / scrollable, 0, 1);
     return progress * (reel.total - 1);
   }
@@ -100,8 +119,8 @@
     const dt = lastFrameTime ? clamp(now - lastFrameTime, 6, 36) : 16.667;
     lastFrameTime = now;
 
-    // Frame-rate normalized exponential lerp (0.16 at 60fps)
-    const alpha = 1 - Math.pow(1 - 0.16, dt / 16.667);
+    // Crisp, tight frame-rate normalized tracking (0.28 at 60fps — responsive with zero rubber-band bounce)
+    const alpha = 1 - Math.pow(1 - 0.28, dt / 16.667);
     let needsMore = false;
 
     for (let i = 0; i < REELS.length; i++) {
@@ -153,10 +172,9 @@
     if (!reel || !reel.track || reel.total <= 0) return;
 
     const targetIdx = clamp(Math.round(idx), 0, reel.total - 1);
-    const vh = window.innerHeight || document.documentElement.clientHeight || 1;
     const rect = reel.track.getBoundingClientRect();
     const trackTop = rect.top + window.scrollY;
-    const scrollable = Math.max(1, reel.track.offsetHeight - vh);
+    const scrollable = Math.max(1, reel.track.offsetHeight - stableVh);
     const ratio = reel.total > 1 ? targetIdx / (reel.total - 1) : 0;
     const targetY = Math.round(trackTop + ratio * scrollable);
 
@@ -173,38 +191,48 @@
     const prevBtn = navWrap.querySelector('.pin-tap-prev');
     const nextBtn = navWrap.querySelector('.pin-tap-next');
 
-    if (prevBtn && !prevBtn._cinemaMotionWired) {
-      prevBtn._cinemaMotionWired = true;
-      prevBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const r = REELS_BY_ID.get(reel.trackId);
-        if (!r) return;
-        const current = clamp(Math.round(r.targetF), 0, r.total - 1);
-        if (current > 0) {
-          scrollToSlide(r.trackId, current - 1);
-        } else {
-          scrollToSlide(r.trackId, 0);
+    function attachCleanTap(btn, handler) {
+      if (!btn || btn._cinemaMotionWired) return;
+      btn._cinemaMotionWired = true;
+      let startX = 0;
+      let startY = 0;
+      let moved = false;
+      btn.addEventListener('pointerdown', (e) => {
+        startX = e.clientX;
+        startY = e.clientY;
+        moved = false;
+      }, { passive: true });
+      btn.addEventListener('pointermove', (e) => {
+        if (Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10) {
+          moved = true;
         }
+      }, { passive: true });
+      btn.addEventListener('click', (e) => {
+        if (moved) return;
+        e.stopPropagation();
+        handler();
       });
     }
 
-    if (nextBtn && !nextBtn._cinemaMotionWired) {
-      nextBtn._cinemaMotionWired = true;
-      nextBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const r = REELS_BY_ID.get(reel.trackId);
-        if (!r) return;
-        const current = clamp(Math.round(r.targetF), 0, r.total - 1);
-        if (current < r.total - 1) {
-          scrollToSlide(r.trackId, current + 1);
-        } else {
-          // On final slide, glide smoothly into the next scene below
-          const rect = r.track.getBoundingClientRect();
-          const exitY = Math.round(rect.top + window.scrollY + r.track.offsetHeight - 12);
-          window.scrollTo({ top: exitY, behavior: 'smooth' });
-        }
-      });
-    }
+    attachCleanTap(prevBtn, () => {
+      const r = REELS_BY_ID.get(reel.trackId);
+      if (!r) return;
+      const current = clamp(Math.round(r.targetF), 0, r.total - 1);
+      scrollToSlide(r.trackId, current > 0 ? current - 1 : 0);
+    });
+
+    attachCleanTap(nextBtn, () => {
+      const r = REELS_BY_ID.get(reel.trackId);
+      if (!r) return;
+      const current = clamp(Math.round(r.targetF), 0, r.total - 1);
+      if (current < r.total - 1) {
+        scrollToSlide(r.trackId, current + 1);
+      } else {
+        const rect = r.track.getBoundingClientRect();
+        const exitY = Math.round(rect.top + window.scrollY + r.track.offsetHeight - 12);
+        window.scrollTo({ top: exitY, behavior: 'smooth' });
+      }
+    });
   }
 
   function buildReelDots(reel) {
@@ -297,8 +325,8 @@
     const total = slides.length;
     if (total === 0) return null;
 
-    // Lightweight, effortless thumb-scroll track height
-    trackEl.style.height = `calc(100dvh + ${Math.max(0, total - 1) * 38}dvh)`;
+    // Fixed pixel track height based on stableVh so mobile address-bar changes NEVER cause scroll jumps!
+    trackEl.style.height = `${Math.round(stableVh + Math.max(0, total - 1) * Math.round(stableVh * 0.42))}px`;
 
     // Deduplicate if re-registered
     const existing = REELS_BY_ID.get(trackId);
@@ -349,12 +377,13 @@
     chapterSections = Array.from(document.querySelectorAll('[data-chapter-label]'));
   }
 
+  let chapterAudioDebounce = null;
+
   function evaluateChapters() {
     chapterCheckPending = false;
     if (!chapterSections.length) refreshChapterSections();
 
-    const vh = window.innerHeight || document.documentElement.clientHeight || 1;
-    const probeY = vh * 0.36;
+    const probeY = stableVh * 0.36;
 
     let activeEl = null;
     let activeLabel = '';
@@ -388,15 +417,20 @@
       }
     }
 
-    // При возврате на любую главу вверх или переходе вниз — всегда синхронизируем трек этой главы
+    // При возврате на любую главу вверх или переходе вниз — плавно синхронизируем трек (с защитой от дребезга)
     if (activeEl !== lastChapterEl) {
       lastChapterEl = activeEl;
-      if (
-        activeTrack &&
-        window.CINEMA_AUDIO &&
-        typeof window.CINEMA_AUDIO.onChapterEnter === 'function'
-      ) {
-        window.CINEMA_AUDIO.onChapterEnter(activeTrack);
+      clearTimeout(chapterAudioDebounce);
+      if (activeTrack) {
+        const trackToPlay = activeTrack;
+        chapterAudioDebounce = setTimeout(() => {
+          if (
+            window.CINEMA_AUDIO &&
+            typeof window.CINEMA_AUDIO.onChapterEnter === 'function'
+          ) {
+            window.CINEMA_AUDIO.onChapterEnter(trackToPlay);
+          }
+        }, 240);
       }
     }
   }
@@ -411,14 +445,17 @@
 
   window.addEventListener('scroll', onWindowScroll, { passive: true });
   window.addEventListener('resize', () => {
-    snapAllReelsImmediate();
-    evaluateChapters();
+    if (applyStableVh(false)) {
+      snapAllReelsImmediate();
+      evaluateChapters();
+    }
   }, { passive: true });
   window.addEventListener('orientationchange', () => {
     setTimeout(() => {
+      applyStableVh(true);
       snapAllReelsImmediate();
       evaluateChapters();
-    }, 120);
+    }, 180);
   });
 
   /* -----------------------------------------------------------------------
