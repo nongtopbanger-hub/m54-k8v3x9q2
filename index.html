@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0C0A09" />
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+  <meta name="googlebot" content="noindex, nofollow" />
+  <meta name="yandex" content="noindex, nofollow" />
+  <title>Михаил — 54 года</title>
+  <meta name="description" content="Кино-история жизни Бахилина Михаила Владимировича к 54-летию от любимой дочери Елизаветы" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230C0A09' stroke='%23C7A474' stroke-width='3'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Georgia,serif' font-size='26' fill='%23F1EAE0'%3E54%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/fonts-local.css" />
+  <link rel="stylesheet" href="css/design.css" />
+  <link rel="stylesheet" href="css/motion.css" />
+</head>
+<body>
+  <!-- Тонкое 35мм аналоговое зерно + конфетти -->
+  <div class="film-grain" aria-hidden="true"></div>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Две аудио-деки для плавного кроссфейда музыки между главами -->
+  <audio id="audio-deck-a" preload="metadata"></audio>
+  <audio id="audio-deck-b" preload="metadata"></audio>
+
+  <!-- Единственный парящий титр текущей главы по центру -->
+  <div class="chapter-pill" id="chapter-pill" aria-live="polite">Детское время</div>
+
+  <main class="a24-shell">
+    <!-- ==================== ОБЛОЖКА ФИЛЬМА (ТЕКСТ -> ПОРТРЕТ -> КНОПКА) ==================== -->
+    <section class="hero" id="top" data-chapter-label="">
+      <div class="hero__ambient" aria-hidden="true"></div>
+      <div class="hero__inner">
+        <header class="hero__top-meta">
+          <span>Ярославль</span>
+          <span class="meta-dot"></span>
+          <span>11 декабря 1972</span>
+          <span class="meta-dot"></span>
+          <span>54 года</span>
+        </header>
+
+        <h1 class="hero__title">
+          Бахилин<br />
+          <em>Михаил Владимирович</em>
+        </h1>
+
+        <p class="hero__text">
+          11 декабря 1972 года Михаил появился на свет, а сегодня ему исполняется 54 года — прекрасный возраст, когда за плечами уже целая вселенная, а впереди ещё столько ярких горизонтов. Добро пожаловать в галерею этой жизни! Это история о человеке, который умеет создавать чудеса своими руками, мечтать с размахом, чувствовать ритм настоящего рока и дарить семье свою безграничную любовь
+        </p>
+        <p class="hero__curator">Создатель и куратор: любимая дочь Елизавета</p>
+
+        <!-- Портрет строго между текстом и кнопкой завести пластинку; под фото только год рождения -->
+        <figure class="hero__poster">
+          <div class="hero__poster-glow" aria-hidden="true"></div>
+          <img id="hero-portrait" src="photos/2.PNG" alt="Михаил в юности" />
+          <figcaption class="hero__poster-cap">1972</figcaption>
+        </figure>
+
+        <button type="button" class="cta-cinema" id="hero-start-btn">
+          <svg class="svg-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          <span>Завести пластинку</span>
+        </button>
+
+        <!-- Минималистичная виниловая сцена + авто-нога без спойлеров треклиста -->
+        <div class="hero__turntable-row">
+          <div class="vinyl-platter" id="vinyl-disc" role="button" tabindex="0" aria-label="Воспроизведение или пауза">
+            <div class="vinyl-grooves">
+              <div class="vinyl-core" id="vinyl-core"></div>
+            </div>
+            <svg class="tonearm" id="tonearm" viewBox="0 0 70 150" fill="none" aria-hidden="true">
+              <circle cx="48" cy="20" r="12" fill="#C7A474" />
+              <circle cx="48" cy="20" r="4" fill="#0D0B0A" />
+              <path d="M48 20 L40 94 L20 128" stroke="#ECE4D8" stroke-width="3.2" stroke-linecap="round" />
+              <rect x="12" y="122" width="14" height="18" rx="2" transform="rotate(28 18 131)" fill="#B83B2E" />
+            </svg>
+          </div>
+
+          <p class="hero__turntable-note" id="vinyl-status">
+            Листай вниз или касайся краёв кадра — музыка сама подхватит каждую главу
+          </p>
+
+          <div class="foot-auto" id="foot-auto" aria-label="Нога отбивает ритм">
+            <svg viewBox="0 0 180 130" width="90" height="76" fill="none">
+              <line x1="16" y1="106" x2="164" y2="106" stroke="rgba(236,228,216,0.24)" stroke-width="1.5" />
+              <ellipse class="floor-ripple" cx="116" cy="106" rx="28" ry="5" stroke="#C7A474" stroke-width="1.6" />
+              <path d="M36 10 L58 10 L64 62 L32 62 Z" fill="#2A3A47" />
+              <g class="foot-pivot">
+                <path d="M35 62 L61 62 L62 74 L35 74 Z" fill="#ECE4D8" />
+                <path d="M30 72 C30 68 38 66 56 68 L90 79 C112 82 136 85 138 96 C138 102 132 104 122 104 L36 104 C28 104 26 98 27 89 Z" fill="#A63226" />
+                <path d="M28 97 L137 97 C137 102 131 105 122 105 L36 105 C30 105 27 101 28 97 Z" fill="#ECE4D8" />
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ГЛАВА 1: ДЕТСКОЕ ВРЕМЯ (PINNED + ТРУБА «ТЕМБР») ==================== -->
+    <section class="chapter-zone" id="chapter-1" data-chapter-label="Детское время" data-chapter-track="kamchatka">
+      <div class="pin-track" id="pin-ch1">
+        <div class="pin-stage pin-stage--cinema">
+          <div class="pin-hud-top">
+            <span class="pin-chapter-code">Глава I</span>
+            <span class="pin-counter" id="counter-ch1">01 / 09</span>
+          </div>
+          <div class="pin-slides-viewport" id="slides-ch1"></div>
+          <div class="pin-tap-zones" data-reel-nav="pin-ch1">
+            <button type="button" class="pin-tap-prev" aria-label="Предыдущий кадр"></button>
+            <button type="button" class="pin-tap-next" aria-label="Следующий кадр"></button>
+          </div>
+          <div class="pin-dots" id="dots-ch1"></div>
+        </div>
+      </div>
+
+      <!-- Интерактив 1: Труба «Тембр» -->
+      <div class="scene-block scene-block--dark" data-sfx-zone="trumpet">
+        <div class="scene-head">
+          <span class="scene-kicker">Звуковой интерактив • музыка мягко притихает</span>
+          <h3 class="scene-title">Труба «Тембр»</h3>
+          <p class="scene-lead">
+            В юности он играл на трёхклавишной трубе — нажимай на подсвеченную клавишу прямо на трубе или на крупные латунные кнопки ниже, чтобы сыграть праздничную мелодию
+          </p>
+        </div>
+
+        <div class="trumpet-cinema" id="trumpet-canvas">
+          <div class="trumpet-photo-wrap">
+            <img src="assets/art-trumpet-tembr.jpg" alt="Старинная латунная трёхклавишная труба Тембр" loading="lazy" />
+            <button type="button" class="trumpet-hotspot trumpet-hotspot--1" data-valve="0" aria-label="Клапан 1 До"></button>
+            <button type="button" class="trumpet-hotspot trumpet-hotspot--2" data-valve="1" aria-label="Клапан 2 Ми"></button>
+            <button type="button" class="trumpet-hotspot trumpet-hotspot--3" data-valve="2" aria-label="Клапан 3 Соль"></button>
+            <div class="trumpet-bell-waves" aria-hidden="true">
+              <span class="bell-ring"></span>
+              <span class="bell-ring bell-ring--2"></span>
+            </div>
+            <div class="trumpet-glow" id="trumpet-glow" aria-hidden="true"></div>
+          </div>
+
+          <div class="trumpet-deck" id="trumpet-deck">
+            <button type="button" class="valve-pad is-guided" data-valve="0" data-sfx="trumpet-1" data-label="До">
+              <span class="valve-pad__num">1</span>
+              <span class="valve-pad__note">До</span>
+            </button>
+            <button type="button" class="valve-pad" data-valve="1" data-sfx="trumpet-2" data-label="Ми">
+              <span class="valve-pad__num">2</span>
+              <span class="valve-pad__note">Ми</span>
+            </button>
+            <button type="button" class="valve-pad" data-valve="2" data-sfx="trumpet-3" data-label="Соль">
+              <span class="valve-pad__num">3</span>
+              <span class="valve-pad__note">Соль</span>
+            </button>
+          </div>
+
+          <div class="melody-dots" id="trumpet-melody-dots" aria-hidden="true">
+            <span class="melody-dot active"></span>
+            <span class="melody-dot"></span>
+            <span class="melody-dot"></span>
+            <span class="melody-dot"></span>
+            <span class="melody-dot"></span>
+            <span class="melody-dot"></span>
+          </div>
+        </div>
+
+        <button type="button" class="btn-glass" id="fanfare-btn">
+          <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <span>Сыграть юбилейную фанфару целиком</span>
+        </button>
+        <p class="scene-status" id="trumpet-status">Нажми подсвеченную клавишу 1 — соберём фанфару к 54-летию</p>
+      </div>
+    </section>
+
+    <!-- ==================== ГЛАВА 2: ДОРОГИ ЮНОСТИ (PINNED + ОКНО ВАГОНА БЕЗ ЗАТУХАНИЯ МУЗЫКИ) ==================== -->
+    <section class="chapter-zone" id="chapter-2" data-chapter-label="Дороги юности" data-chapter-track="nazare">
+      <div class="pin-track" id="pin-ch2">
+        <div class="pin-stage pin-stage--cinema">
+          <div class="pin-hud-top">
+            <span class="pin-chapter-code">Глава II</span>
+            <span class="pin-counter" id="counter-ch2">01 / 07</span>
+          </div>
+          <div class="pin-slides-viewport" id="slides-ch2"></div>
+          <div class="pin-tap-zones" data-reel-nav="pin-ch2">
+            <button type="button" class="pin-tap-prev" aria-label="Предыдущий кадр"></button>
+            <button type="button" class="pin-tap-next" aria-label="Следующий кадр"></button>
+          </div>
+          <div class="pin-dots" id="dots-ch2"></div>
+        </div>
+      </div>
+
+      <!-- Интерактив 2: Окно вагона (БЕЗ data-sfx-zone — музыка НЕ притихает!) + заметная навигация по всем 3 остановкам -->
+      <div class="scene-block scene-block--dark" id="train-scene">
+        <div class="scene-head">
+          <span class="scene-kicker">Окно вагона • 3 остановки с интерактивом</span>
+          <h3 class="scene-title">Куда повторим путь Миши?</h3>
+          <p class="scene-lead" style="margin-bottom:0;">
+            Переключай города ниже — под окном у каждой остановки спрятана своя игра и фото!
+          </p>
+        </div>
+
+        <div class="train-guide-banner" id="train-guide-banner">
+          <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l3 7h7l-5.5 4.2 2 7L12 16l-6.5 4.2 2-7L2 9h7z"/></svg>
+          <span id="train-visited-text">Открыто 1 из 3 остановок — загляни в Анапу и Армию!</span>
+        </div>
+
+        <div class="seg-control seg-control--train" id="route-tabs" role="tablist">
+          <button type="button" class="seg-btn active visited" data-stop="vilnius" role="tab">
+            <span class="seg-btn__dot" aria-hidden="true"></span>
+            <span>1. Вильнюс</span>
+            <small class="seg-btn__tag">Лупа</small>
+          </button>
+          <button type="button" class="seg-btn" data-stop="anapa" role="tab">
+            <span class="seg-btn__dot" aria-hidden="true"></span>
+            <span>2. Анапа</span>
+            <small class="seg-btn__tag">Прыжок</small>
+          </button>
+          <button type="button" class="seg-btn" data-stop="army" role="tab">
+            <span class="seg-btn__dot" aria-hidden="true"></span>
+            <span>3. Армия</span>
+            <small class="seg-btn__tag">Наряд</small>
+          </button>
+        </div>
+
+        <div class="train-window-a24" id="train-viewport">
+          <img class="train-bg" id="train-bg" src="assets/art-train-vilnius.jpg" alt="Пейзаж за окном поезда" />
+          <div class="anapa-jump-overlay" id="anapa-jump-overlay">
+            <img src="assets/art-anapa-jump.jpg" alt="Молодой Миша прыгает бомбочкой в волны Анапы" />
+          </div>
+          <canvas class="anapa-splash-canvas" id="anapa-splash-canvas" aria-hidden="true"></canvas>
+          <div class="train-glass-glare" aria-hidden="true"></div>
+        </div>
+
+        <p class="scene-lead" id="journey-note"></p>
+
+        <!-- Вильнюс: интерактивный слайдер-лупа 58 <-> 57 (ТОЛЬКО здесь!) -->
+        <div class="subpanel" id="panel-vilnius">
+          <div class="subpanel-hint-pill">Интерактив остановки: потяни ползунок, чтобы приблизить Мишу</div>
+          <div class="vilnius-compare" id="vilnius-compare">
+            <div class="vilnius-compare__stage" id="vilnius-stage">
+              <img class="vilnius-compare__img vilnius-compare__img--base" id="vilnius-img-group" alt="Вся группа у костёла Святой Анны в Вильнюсе" />
+              <div class="vilnius-compare__clip" id="vilnius-clip">
+                <img class="vilnius-compare__img vilnius-compare__img--zoom" id="vilnius-img-zoom" alt="Молодой Миша в первом ряду в Вильнюсе" />
+              </div>
+              <div class="vilnius-compare__divider" id="vilnius-divider">
+                <span class="vilnius-compare__knob" aria-hidden="true">
+                  <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>
+                </span>
+              </div>
+              <span class="vilnius-badge vilnius-badge--l">Миша крупно</span>
+              <span class="vilnius-badge vilnius-badge--r">Вся группа</span>
+            </div>
+            <div class="vilnius-compare__bar">
+              <span class="scene-status" style="margin:0; text-align:left;">Тяни влево или вправо</span>
+              <button type="button" class="btn-mini-glass" id="vilnius-open-lb">Во весь экран</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Анапа: интерактивная морская волна + живые брызги на Canvas -->
+        <div class="subpanel" id="panel-anapa" style="display:none;">
+          <div class="subpanel-hint-pill">Интерактив остановки: запусти прыжок бомбочкой в Чёрное море</div>
+          <button type="button" class="cta-cinema" id="wave-btn">
+            <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 19c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg>
+            <span>Пустить волну — прыжок бомбочкой!</span>
+          </button>
+          <p class="scene-status" id="anapa-status">Можно нажать кнопку или коснуться прямо моря в окне</p>
+        </div>
+
+        <!-- Армия: тактильная чистка картошки пальцем + звания ТОЛЬКО здесь -->
+        <div class="subpanel" id="panel-army" style="display:none;">
+          <div class="subpanel-hint-pill">Интерактив остановки: почисти картошку и получи старшее звание</div>
+          <div class="potato-arena">
+            <span class="scene-kicker">Наряд по кухне</span>
+            <h4 class="potato-arena__h">Потри пальцем, чтобы почистить картошку</h4>
+            <div class="rank-pill" id="potato-rank">Рядовой — 0%</div>
+            <div class="potato-board-wrap">
+              <canvas id="potato-peel-canvas" width="320" height="210" aria-label="Интерактивная чистка картошки"></canvas>
+              <div class="potato-progress-bar">
+                <div class="potato-progress-fill" id="potato-progress-fill"></div>
+              </div>
+            </div>
+            <div class="potato-actions">
+              <button type="button" class="btn-glass" id="potato-quick-btn">Срезать кожуру ножом</button>
+              <button type="button" class="btn-glass" id="potato-reset" style="display:none;">Набрать ещё ведро</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ГЛАВА 3: НОВОЕ НАЧАЛО — БОЛЬШАЯ СЕМЬЯ (СНАЧАЛА ПЛЁНКА, ПОТОМ ИНТЕРАКТИВЫ!) ==================== -->
+    <section class="chapter-zone" id="chapter-3" data-chapter-label="Новое начало — большая семья" data-chapter-track="angel">
+      <!-- Pinned Reel 3 теперь открывает Главу III с самого верха! -->
+      <div class="pin-track" id="pin-ch3">
+        <div class="pin-stage pin-stage--cinema">
+          <div class="pin-hud-top">
+            <span class="pin-chapter-code">Глава III</span>
+            <span class="pin-counter" id="counter-ch3">01 / 12</span>
+          </div>
+          <div class="pin-slides-viewport" id="slides-ch3"></div>
+          <div class="pin-tap-zones" data-reel-nav="pin-ch3">
+            <button type="button" class="pin-tap-prev" aria-label="Предыдущий кадр"></button>
+            <button type="button" class="pin-tap-next" aria-label="Следующий кадр"></button>
+          </div>
+          <div class="pin-dots" id="dots-ch3"></div>
+        </div>
+      </div>
+
+      <!-- Интерактив 3: Рояль при бумажной свечке -->
+      <div class="scene-block scene-block--warm" data-sfx-zone="piano">
+        <div class="scene-head">
+          <span class="scene-kicker">Вечер знакомства • музыка мягко притихает</span>
+          <h3 class="scene-title">История одной любви</h3>
+          <p class="scene-lead">
+            Всем интересно, как Миша завоевал сердце своей любимой Иры? В пустом вечернем садике стихли детские голоса, на рояле дрожал огонёк свечки из бумаги, а он тихо тронул клавиши
+          </p>
+        </div>
+
+        <div class="piano-stage-card">
+          <div class="romance-cinema" id="romance-frame">
+            <img src="assets/art-piano-romance.jpg" alt="Миша играет Ире на рояле при свечке из бумаги" />
+            <div class="candle-halo" id="candle-halo" aria-hidden="true"></div>
+            <div class="romance-vignette" aria-hidden="true"></div>
+          </div>
+
+          <div class="grand-piano" id="romance-piano" role="group" aria-label="Клавиатура рояля">
+            <div class="grand-piano__whites">
+              <button type="button" class="gp-white" data-note="piano-1" data-idx="0"><span class="gp-dot"></span><span class="gp-lbl">До</span></button>
+              <button type="button" class="gp-white" data-note="piano-2" data-idx="1"><span class="gp-dot"></span><span class="gp-lbl">Ре</span></button>
+              <button type="button" class="gp-white is-next" data-note="piano-3" data-idx="2"><span class="gp-dot"></span><span class="gp-lbl">Ми</span></button>
+              <button type="button" class="gp-white" data-note="piano-f" data-idx="3"><span class="gp-dot"></span><span class="gp-lbl">Фа</span></button>
+              <button type="button" class="gp-white" data-note="piano-4" data-idx="4"><span class="gp-dot"></span><span class="gp-lbl">Соль</span></button>
+              <button type="button" class="gp-white" data-note="piano-5" data-idx="5"><span class="gp-dot"></span><span class="gp-lbl">Ля</span></button>
+              <button type="button" class="gp-white" data-note="piano-b" data-idx="6"><span class="gp-dot"></span><span class="gp-lbl">Си</span></button>
+            </div>
+            <div class="grand-piano__blacks" aria-hidden="true">
+              <span class="gp-black gp-black--1"></span>
+              <span class="gp-black gp-black--2"></span>
+              <span class="gp-black gp-black--3"></span>
+              <span class="gp-black gp-black--4"></span>
+              <span class="gp-black gp-black--5"></span>
+            </div>
+          </div>
+          <p class="scene-status" id="piano-progress" style="margin:14px 12px 6px;">Нажимай клавиши с точкой — зазвучит живой рояль при свечке</p>
+        </div>
+      </div>
+
+      <!-- Интерактив 3.5: Торжественная регистрация (полное затухание музыки + автовоспроизведение фразы + Свидетельство + кнопка «Ваш ответ?» + кнопка обновления) -->
+      <div class="scene-block scene-block--warm" style="padding-top:10px;" data-sfx-zone="zags" data-sfx-mute="full">
+        <div class="wedding-scene wedding-scene--ceremony" id="zags-ceremony">
+          <div class="zags-top-bar">
+            <span class="scene-kicker" style="margin:0;">24 августа 1994 года • Ярославский ЗАГС</span>
+            <button type="button" class="zags-refresh-btn" id="zags-reset-btn" aria-label="Повторить церемонию" title="Повторить церемонию">
+              <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+            </button>
+          </div>
+          <h3 class="scene-title" style="font-size:1.9rem; margin:8px 0 18px;">Торжественная регистрация</h3>
+
+          <div class="zags-cert-frame" id="zags-cert-frame">
+            <img class="zags-cert-bg" src="assets/zags-certificate-bg.jpg" alt="Свидетельство о бракосочетании" loading="lazy" />
+            <div class="zags-cert-content">
+              <span class="zags-cert-title">Свидетельство<br />о бракосочетании</span>
+              <button type="button" class="zags-answer-btn" id="stamp-btn">
+                <span>Ваш ответ?</span>
+              </button>
+              <div class="stamp-stage stamp-stage--cert">
+                <span class="zag-stamp" id="zag-stamp">ОБЯЗАТЕЛЬНО!</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Интерактив 4: Полноширинный ореховый шкаф (цитата от мамы Иры!) -->
+      <div class="scene-block scene-block--warm" style="padding-top:14px;" data-sfx-zone="wardrobe">
+        <div class="scene-head">
+          <span class="scene-kicker">Рома и Лиза</span>
+          <h3 class="scene-title">Тёплая привычка на всю жизнь</h3>
+          <p class="scene-lead">
+            Когда под самый Новый год 31 декабря 1994 года родился Рома, папа приходил к Ире прямо к роддому вместе с собакой Джессой — а дома появилась ещё одна трогательная привычка
+          </p>
+        </div>
+
+        <div class="wardrobe-stage" id="wardrobe-box">
+          <div class="wardrobe-full" id="wardrobe-cabinet" role="button" tabindex="0" aria-label="Попробуй закрыть шкаф">
+            <div class="wardrobe-interior">
+              <div class="wardrobe-rod"></div>
+              <div class="wardrobe-shelf-line"></div>
+              <span class="wardrobe-peek-note">Тихо,<br />малыш<br />спит</span>
+            </div>
+            <div class="wardrobe-leaf wardrobe-leaf--l" id="wardrobe-door-l">
+              <span class="wardrobe-panel-inset"></span>
+              <span class="wardrobe-handle"></span>
+            </div>
+            <div class="wardrobe-leaf wardrobe-leaf--r" id="wardrobe-door-r">
+              <span class="wardrobe-panel-inset"></span>
+              <span class="wardrobe-handle"></span>
+            </div>
+          </div>
+
+          <div class="wardrobe-slider-wrap">
+            <label for="wardrobe-range" class="scene-kicker" style="display:block; margin-bottom:8px;">Потяни ползунок до конца, чтобы закрыть дверцы</label>
+            <input type="range" id="wardrobe-range" class="wardrobe-range" min="0" max="100" value="0" aria-label="Закрыть дверцы шкафа" />
+          </div>
+          <blockquote class="mom-quote-card" id="wardrobe-msg">
+            Попробуй плотно закрыть этот шкаф — и отпусти палец
+          </blockquote>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ГЛАВА 4: ДЕЛО РУК (PINNED + BENTO ПУЛЬТ МАСТЕРА + 3 АРТЕФАКТА) ==================== -->
+    <section class="chapter-zone" id="chapter-4" data-chapter-label="Дело рук" data-chapter-track="backinblack">
+      <div class="pin-track" id="pin-ch4">
+        <div class="pin-stage pin-stage--cinema">
+          <div class="pin-hud-top">
+            <span class="pin-chapter-code">Глава IV</span>
+            <span class="pin-counter" id="counter-ch4">01 / 08</span>
+          </div>
+          <div class="pin-slides-viewport" id="slides-ch4"></div>
+          <div class="pin-tap-zones" data-reel-nav="pin-ch4">
+            <button type="button" class="pin-tap-prev" aria-label="Предыдущий кадр"></button>
+            <button type="button" class="pin-tap-next" aria-label="Следующий кадр"></button>
+          </div>
+          <div class="pin-dots" id="dots-ch4"></div>
+        </div>
+      </div>
+
+      <!-- Переосмысленная рубрика вместо «Тайных талантов»: Интерактивный Bento-пульт «Характер в действии» + Память без объектива -->
+      <div class="scene-block scene-block--dark" data-sfx-zone="artifacts">
+        <div class="scene-head">
+          <span class="scene-kicker">Паспорт мастера • заряди шкалу касанием</span>
+          <h3 class="scene-title">Характер в действии</h3>
+          <p class="scene-lead">
+            Нажимай на каждый блок, чтобы зарядить шкалу до 100% и открыть папину фирменную черту
+          </p>
+        </div>
+        <div class="bento-traits" id="bento-traits"></div>
+        <p class="scene-status" id="bento-traits-status">Заряжено 0 из 4 характеристик</p>
+
+        <div class="scene-head" style="margin-top:46px;">
+          <span class="scene-kicker">Память без объектива • живые звуки</span>
+          <h3 class="scene-title">Три вещи, которых нет на фото</h3>
+          <p class="scene-lead">Самые дорогие кадры иногда хранятся только в памяти — коснись каждого предмета</p>
+        </div>
+
+        <!-- Артефакт 1: Электричка «Ласточка» -->
+        <div class="artifact-card artifact-card--ticket" id="art-ticket">
+          <div class="ticket-notch ticket-notch--l"></div>
+          <div class="ticket-notch ticket-notch--r"></div>
+          <div class="ticket-head-row">
+            <span class="scene-kicker" style="color:#7C582B; margin:0;">Электричка «Ласточка»</span>
+            <span class="ticket-stamp-ok" id="ticket-stamp-ok">КОНТРОЛЬ ПРОЙДЕН</span>
+          </div>
+          <h4 class="artifact-card__h">Ярославль — Москва</h4>
+          <p class="artifact-card__sub">Утренний рейс вдвоём и обратная электричка в семь вечера</p>
+          <div class="punch-row">
+            <span class="punch-hole"></span><span class="punch-hole"></span><span class="punch-hole"></span><span class="punch-hole"></span>
+          </div>
+          <div class="ticket-tear-track" id="ticket-tear-track">
+            <div class="ticket-tear-fill" id="ticket-tear-fill"></div>
+            <span class="ticket-tear-hint" id="ticket-tear-hint">Проведи вправо, чтобы прокомпостировать</span>
+            <input type="range" id="ticket-tear-range" class="ticket-tear-range" min="0" max="100" value="0" aria-label="Прокомпостировать билет" />
+          </div>
+          <button type="button" class="cta-cinema cta-cinema--dark" id="punch-ticket-btn" style="margin-top:10px;">Прокомпостировать одним нажатием</button>
+          <div class="art-story" id="story-ticket">
+            Ты свозил меня в Москву и показал её своими глазами, помнишь? Красная Площадь, ГУМ, Парк Горького и невероятной красоты метро — я увидела благодаря тебе
+          </div>
+        </div>
+
+        <!-- Артефакт 2: Чугунная сковородка -->
+        <div class="artifact-card artifact-card--glass" id="art-skillet">
+          <span class="scene-kicker">Кулинарный случай</span>
+          <h4 class="artifact-card__h">Чугунная сковородка</h4>
+          <div class="skillet-cinema" id="sizzle-btn" role="button" tabindex="0" aria-label="Помешать горячую картошку в сковородке">
+            <img src="assets/art-skillet-potatoes.jpg" alt="Жареная золотистая картошка с укропом в чугунной сковородке" loading="lazy" />
+            <canvas class="skillet-fx-canvas" id="skillet-fx-canvas" aria-hidden="true"></canvas>
+            <span class="skillet-tap-hint">Коснись картошки — осторожно, горячо</span>
+          </div>
+          <div class="art-story" id="story-skillet">
+            Вкусная жареная картошка или жареные пельмешки — коронные блюда, которые я ела с удовольствием! Однажды даже обожгла подбородок о чугунную сковородку — настолько, видно, было вкусно)
+          </div>
+        </div>
+
+        <!-- Артефакт 3: Красная Lacetti — сильный ливень на лобовом + реалистичные дворники + улучшенное фото 83! -->
+        <div class="artifact-card artifact-card--glass artifact-card--crimson">
+          <span class="scene-kicker" style="color:#E89088;">Красная Lacetti</span>
+          <h4 class="artifact-card__h">Смахни ливень с лобового</h4>
+          <p class="scene-lead" style="margin:0 0 12px; font-size:0.9rem;">
+            За окном льёт сильный дождь — проведи пальцем по стеклу или включи дворники, чтобы увидеть наш палаточный лагерь
+          </p>
+          <div class="windshield-cinema" id="windshield-box">
+            <img class="windshield-photo" src="assets/camp-83-hd.jpg" alt="Наш палаточный лагерь в летнем лесу" loading="lazy" />
+            <canvas class="windshield-frost-canvas" id="windshield-rain-canvas" aria-label="Лобовое стекло под дождём — проведи пальцем или включи дворники"></canvas>
+            <!-- Реалистичные автомобильные дворники (металлический поводок + резиновая щётка + крепление) -->
+            <svg class="wiper-svg" viewBox="0 0 360 225" fill="none" aria-hidden="true">
+              <g class="wiper-blade-l" id="wiper-blade-l">
+                <!-- Основание оси -->
+                <circle cx="108" cy="222" r="7" fill="#181514" stroke="#574E49" stroke-width="1.5"/>
+                <!-- Металлический поводок -->
+                <path d="M108 222 L106 138 L108 110" stroke="#1E1B1A" stroke-width="5" stroke-linecap="round"/>
+                <path d="M108 222 L106 138" stroke="#4D4744" stroke-width="1.4" stroke-linecap="round"/>
+                <!-- Крепление и аэродинамическая щётка -->
+                <rect x="103" y="102" width="10" height="14" rx="2" fill="#2A2624" stroke="#5A524D" stroke-width="0.9"/>
+                <path d="M108 178 Q104 112 108 32" stroke="#0E0D0C" stroke-width="6.5" stroke-linecap="round"/>
+                <path d="M106 174 Q102 112 106 36" stroke="#3A3634" stroke-width="1.4" stroke-linecap="round"/>
+              </g>
+              <g class="wiper-blade-r" id="wiper-blade-r">
+                <circle cx="256" cy="222" r="7" fill="#181514" stroke="#574E49" stroke-width="1.5"/>
+                <path d="M256 222 L254 140 L256 112" stroke="#1E1B1A" stroke-width="5" stroke-linecap="round"/>
+                <path d="M256 222 L254 140" stroke="#4D4744" stroke-width="1.4" stroke-linecap="round"/>
+                <rect x="251" y="104" width="10" height="14" rx="2" fill="#2A2624" stroke="#5A524D" stroke-width="0.9"/>
+                <path d="M256 180 Q252 114 256 36" stroke="#0E0D0C" stroke-width="6.5" stroke-linecap="round"/>
+                <path d="M254 176 Q250 114 254 40" stroke="#3A3634" stroke-width="1.4" stroke-linecap="round"/>
+              </g>
+            </svg>
+          </div>
+          <div class="wiper-actions-row">
+            <button type="button" class="btn-glass" id="wiper-btn">Включить дворники</button>
+            <button type="button" class="btn-glass btn-glass--compact" id="wiper-reset-btn" aria-label="Усилить ливень">Ливень</button>
+          </div>
+          <div class="art-story" id="story-wiper">
+            Помню твою красную Lacetti, весёлые вылазки компанией с палатками на природу и наши уютные вечера, когда мы вдвоём смотрели по National Geographic, как строят дома на деревьях. Именно рядом с тобой я поняла, как здорово быть разносторонним человеком
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ГЛАВА 5: МОИ АССОЦИАЦИИ С ПАПОЙ ==================== -->
+    <section class="scene-block scene-block--dark" id="chapter-5" data-chapter-label="Мои ассоциации с папой">
+      <div class="scene-head">
+        <div class="chapter-roman-inline" aria-hidden="true">V</div>
+        <span class="scene-kicker">Глава пятая • настроение в кадрах</span>
+        <h2 class="scene-title">Мои ассоциации с папой</h2>
+        <p class="scene-lead">
+          Смахивай карточки в сторону — каждая отвечает на вопрос «если бы ты был...»
+        </p>
+      </div>
+
+      <div class="mood-deck-wrap" id="mood-deck-wrap">
+        <div class="mood-deck-stage" id="mood-deck-stage"></div>
+        <div class="mood-deck-meta">
+          <span class="scene-kicker" id="mood-deck-counter" style="margin:0;">01 / 11</span>
+          <span class="mood-deck-label" id="mood-deck-label">Если бы ты был интерьером</span>
+          <button type="button" class="btn-mini-glass" id="mood-next-btn">Дальше</button>
+        </div>
+      </div>
+
+      <div class="mood-mosaic" id="mood-mosaic" style="display:none;"></div>
+
+      <div class="mood-controls-row">
+        <button type="button" class="btn-glass" id="toggle-mood-view-btn">Показать все 11 карточек сеткой</button>
+      </div>
+    </section>
+
+    <!-- ==================== ГЛАВА 6: МИШКА В НАШИ ДНИ (СНАЧАЛА ПЛЁНКА, ПОТОМ КОМПАКТНАЯ КОМЕДИЯ И ВИКТОРИНА!) ==================== -->
+    <section class="chapter-zone" id="chapter-6" data-chapter-label="Мишка в наши дни" data-chapter-track="kiss">
+      <!-- Pinned Reel 6 теперь открывает Главу VI с самого верха! -->
+      <div class="pin-track" id="pin-ch6">
+        <div class="pin-stage pin-stage--cinema">
+          <div class="pin-hud-top">
+            <span class="pin-chapter-code">Глава VI</span>
+            <span class="pin-counter" id="counter-ch6">01 / 12</span>
+          </div>
+          <div class="pin-slides-viewport" id="slides-ch6"></div>
+          <div class="pin-tap-zones" data-reel-nav="pin-ch6">
+            <button type="button" class="pin-tap-prev" aria-label="Предыдущий кадр"></button>
+            <button type="button" class="pin-tap-next" aria-label="Следующий кадр"></button>
+          </div>
+          <div class="pin-dots" id="dots-ch6"></div>
+        </div>
+      </div>
+
+      <!-- Компактная премьера комедии с бархатным занавесом и горизонтальной кинолентой 3 кадров -->
+      <div class="scene-block scene-block--dark" data-sfx-zone="curtain">
+        <div class="scene-head" style="margin-bottom:18px;">
+          <span class="scene-kicker">Бонус-сцена • премьера комедии</span>
+          <h3 class="scene-title" style="font-size:1.9rem;">Когда дома становится слишком серьёзно</h3>
+        </div>
+
+        <div class="secret-theater secret-theater--compact" id="secret-theater">
+          <div class="curtain-overlay" id="curtain-overlay">
+            <div class="curtain-half curtain-half--left" id="curtain-left"></div>
+            <div class="curtain-half curtain-half--right" id="curtain-right"></div>
+            <div class="curtain-cta curtain-cta--compact">
+              <p class="curtain-cta__p" style="margin-bottom:14px;">Готовы увидеть секретную фотосессию?</p>
+              <button type="button" class="cta-cinema" id="open-curtain-btn">Развести занавес</button>
+              <span class="curtain-swipe-hint">или смахни шторы в сторону</span>
+            </div>
+          </div>
+          <!-- Горизонтальная полоска из 3 кадров (Действие I, II, III) -->
+          <div class="secret-strip" id="secret-grid"></div>
+          <p class="scene-status" style="margin:12px 0 0; font-size:0.8rem;">Нажми на любой кадр, чтобы рассмотреть крупнее</p>
+        </div>
+      </div>
+
+      <!-- Викторина -->
+      <div class="scene-block scene-block--warm">
+        <div class="quiz-a24" id="quiz-card"></div>
+      </div>
+    </section>
+
+    <!-- ==================== ФИНАЛ: КОНВЕРТ + ПОЧЕРК + ПЕРЕМЕН + ПЛЕЙЛИСТ + НАСТОЯЩИЙ ФОТОАЛЬБОМ ==================== -->
+    <section class="finale-a24" id="chapter-finale" data-chapter-label="Письмо от Лизы">
+      <div class="scene-head" style="text-align:center;">
+        <span class="scene-kicker">Лично в руки</span>
+        <h2 class="scene-title">Письмо от Лизы</h2>
+      </div>
+
+      <div class="envelope-a24" id="envelope-box">
+        <div class="envelope-flap" aria-hidden="true"></div>
+        <div class="envelope-cover">
+          <span class="scene-kicker" style="color:#7C582B;">11 декабря • 54 года</span>
+          <h3 class="envelope-cover__h">Нажми на печать, чтобы открыть конверт</h3>
+          <p class="envelope-cover__p">Вместе с письмом плавно зазвучит главная песня этого дня</p>
+          <button type="button" class="wax-seal-btn" id="open-envelope-btn" aria-label="Открыть письмо">54 • Л</button>
+        </div>
+
+        <div class="letter-open">
+          <div class="handwriting-sheet">
+            <img src="assets/liza-handwriting.png" alt="Рукописное поздравление от дочери Лизаветы" />
+            <p class="sr-only" id="liza-letter-sr"></p>
+          </div>
+          <div style="margin-top:18px;">
+            <button type="button" class="cta-cinema cta-cinema--dark" id="celebrate-btn">Запустить праздничный салют</button>
+            <div class="peremen-flourish" id="peremen-banner" aria-live="polite">
+              <span class="peremen-flourish__text">МЫ ЖДЁМ ПЕРЕМЕН!</span>
+              <svg class="peremen-flourish__stroke" viewBox="0 0 280 22" fill="none" aria-hidden="true">
+                <path d="M10 15 C 68 5, 162 4, 268 12 C 216 14, 140 16, 54 18" stroke="#A63226" stroke-width="2.6" stroke-linecap="round" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Полный плейлист из 10 треков -->
+      <div class="jukebox-a24">
+        <span class="scene-kicker">Коллекция пластинок</span>
+        <h3 class="scene-title" style="font-size:2rem; margin:6px 0 8px;">Весь твой плейлист</h3>
+        <p class="scene-lead">
+          Спасибо, папа, что познакомил меня со своей любимой музыкой — слушай эти песни почаще!
+        </p>
+        <div id="jukebox-root"></div>
+      </div>
+
+      <!-- Семейный архив, оформленный как настоящий кожаный фотоальбом с уголками и листами -->
+      <div class="archive-a24">
+        <span class="scene-kicker">Настоящий семейный альбом</span>
+        <h3 class="scene-title" style="font-size:2rem; margin:6px 0 8px;">Перелистать весь альбом</h3>
+        <p class="scene-lead">
+          Открой наш переплетённый фотоальбом по главам — все 83 памятных снимка на тёплых страницах с классическими уголками
+        </p>
+        <button type="button" class="btn-glass" id="toggle-archive-btn">Открыть семейный фотоальбом (83 фото)</button>
+
+        <div class="album-book" id="archive-drawer">
+          <div class="album-cover-bar">
+            <span class="album-spine-rivets" aria-hidden="true"></span>
+            <div class="album-cover-title">
+              <strong>Бахилины • Семейный альбом</strong>
+              <small>Ярославль</small>
+            </div>
+          </div>
+          <div class="album-tabs" id="album-tabs" role="tablist"></div>
+          <div class="album-page" id="album-page"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ПРОДУМАННЫЙ СОВРЕМЕННЫЙ СТЕКЛЯННЫЙ ПЛЕЕР ВНИЗУ ЭКРАНА -->
+  <div class="cinema-player" id="cinema-player" role="region" aria-label="Музыкальный плеер">
+    <div class="cinema-player__progress" id="player-progress-track">
+      <div class="cinema-player__progress-fill" id="player-progress-fill"></div>
+    </div>
+    <div class="cinema-player__row">
+      <div class="mini-vinyl" id="mini-vinyl"></div>
+      <div class="mini-info">
+        <div class="mini-info__title" id="mini-title">Пластинка готова</div>
+        <div class="mini-info__sub" id="mini-sub">Автосмена по главам</div>
+      </div>
+      <div class="mini-btns">
+        <button type="button" class="mini-btn" id="mini-prev" aria-label="Предыдущая">
+          <svg class="svg-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+        </button>
+        <button type="button" class="mini-btn mini-btn--play" id="mini-play" aria-label="Воспроизведение или пауза">
+          <svg class="svg-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <button type="button" class="mini-btn" id="mini-next" aria-label="Следующая">
+          <svg class="svg-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCOPED LIGHTBOX (СТРОГО ВНУТРИ ОДНОЙ ГЛАВЫ) -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Просмотр фотографии">
+    <span class="lightbox__counter" id="lb-counter"></span>
+    <button type="button" class="lightbox__close" id="lb-close" aria-label="Закрыть">
+      <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+    <img class="lightbox__img" id="lb-img" alt="" />
+    <div class="lightbox__caption">
+      <h4 id="lb-title"></h4>
+      <p id="lb-desc"></p>
+    </div>
+    <div class="lightbox__nav-row">
+      <button type="button" class="lightbox__nav" id="lb-prev" aria-label="Предыдущее">
+        <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <button type="button" class="lightbox__nav" id="lb-next" aria-label="Следующее">
+        <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/motion.js"></script>
+  <script src="js/interactives.js"></script>
+</body>
+</html>

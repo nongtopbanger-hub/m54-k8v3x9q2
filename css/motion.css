@@ -1,0 +1,920 @@
+/* =========================================================================
+   CINEMA MOTION ENGINE — 2026 MOBILE 60FPS CHOREOGRAPHY
+   Zero-jank GPU transforms, tactile spring curves, analog 35mm atmosphere.
+   ========================================================================= */
+
+:root {
+  --ease-cinema: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.48, 0.64, 1);
+  --ease-velvet: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-tactile: cubic-bezier(0.25, 0.85, 0.35, 1);
+  --beat-ms: 508ms;
+}
+
+/* ---------- 1. 35MM ANALOG FILM GRAIN & CONFETTI LAYER ---------- */
+.film-grain {
+  position: fixed;
+  inset: -28%;
+  z-index: 80;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  animation: filmGrainDrift 0.48s steps(3, end) infinite;
+}
+
+@keyframes filmGrainDrift {
+  0%   { transform: translate3d(0, 0, 0); }
+  33%  { transform: translate3d(-1.8%, 1.2%, 0); }
+  66%  { transform: translate3d(1.4%, -1.6%, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+#confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 120;
+  pointer-events: none;
+}
+
+/* ---------- 2. FLOATING CHAPTER PILL (SPRING REVEAL) ---------- */
+.chapter-pill {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top, 12px));
+  left: 50%;
+  z-index: 95;
+  pointer-events: none;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate3d(-50%, -140%, 0) scale(0.94);
+  will-change: transform, opacity;
+  transition:
+    transform 0.56s var(--ease-cinema),
+    opacity 0.36s ease;
+}
+
+.chapter-pill.visible {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0) scale(1);
+}
+
+/* ---------- 3. VINYL TURNTABLE, TONEARM & RHYTHM FOOT ---------- */
+.vinyl-grooves {
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  animation: cinemaVinylSpin 7.5s linear infinite;
+  animation-play-state: paused;
+}
+
+.vinyl-platter.spinning .vinyl-grooves,
+.vinyl-platter.is-spinning .vinyl-grooves,
+.vinyl-platter.is-playing .vinyl-grooves,
+.vinyl-grooves.spinning,
+.vinyl-grooves.is-spinning {
+  animation-play-state: running;
+}
+
+.mini-vinyl {
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  animation: cinemaVinylSpin 5.5s linear infinite;
+  animation-play-state: paused;
+}
+
+.mini-vinyl.spinning,
+.mini-vinyl.is-spinning,
+.cinema-player.is-playing .mini-vinyl,
+.cinema-player.playing .mini-vinyl {
+  animation-play-state: running;
+}
+
+@keyframes cinemaVinylSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.tonearm {
+  transform-origin: 68.5% 13.3%;
+  transform: rotate(-26deg) translate3d(0, 0, 0);
+  will-change: transform;
+  pointer-events: none;
+  transition: transform 0.72s cubic-bezier(0.22, 1.16, 0.36, 1);
+}
+
+.tonearm.engaged {
+  transform: rotate(7deg) translate3d(0, 0, 0);
+}
+
+/* Organic foot tap synced to --beat-ms */
+.foot-auto {
+  position: relative;
+}
+
+.foot-pivot {
+  transform-origin: 48px 86px;
+  will-change: transform;
+}
+
+.foot-auto.is-tapping .foot-pivot {
+  animation: cinemaFootTap var(--beat-ms) cubic-bezier(0.28, 0.84, 0.42, 1) infinite;
+}
+
+@keyframes cinemaFootTap {
+  0%   { transform: rotate(0deg); }
+  22%  { transform: rotate(-19deg); }
+  38%  { transform: rotate(-23deg); }
+  54%  { transform: rotate(2.5deg); }
+  64%  { transform: rotate(-3.5deg); }
+  76%  { transform: rotate(0.6deg); }
+  100% { transform: rotate(0deg); }
+}
+
+.floor-ripple {
+  transform-origin: 116px 106px;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.foot-auto.is-tapping .floor-ripple {
+  animation: cinemaFloorRipple var(--beat-ms) ease-out infinite;
+}
+
+@keyframes cinemaFloorRipple {
+  0%, 46% { opacity: 0; transform: scale(0.45); }
+  55%     { opacity: 0.85; transform: scale(0.95); }
+  100%    { opacity: 0; transform: scale(1.75); }
+}
+
+/* Floating musical notes (turntable + romance piano) */
+.beat-note,
+.piano-note-fx {
+  position: absolute;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.beat-note {
+  animation: beatNoteFloat 0.94s var(--ease-cinema) forwards;
+}
+
+@keyframes beatNoteFloat {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.65) rotate(-8deg);
+  }
+  18% {
+    opacity: 0.95;
+    transform: translate3d(calc(var(--nx, 12px) * 0.28), -8px, 0) scale(1) rotate(4deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--nx, 16px), -48px, 0) scale(1.14) rotate(12deg);
+  }
+}
+
+.piano-note-fx {
+  animation: pianoNoteRise 1.35s var(--ease-cinema) forwards;
+}
+
+@keyframes pianoNoteRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.72) rotate(-10deg);
+  }
+  20% {
+    opacity: 1;
+    transform: translate3d(-6px, -14px, 0) scale(1.04) rotate(5deg);
+  }
+  65% {
+    opacity: 0.72;
+    transform: translate3d(10px, -44px, 0) scale(1.12) rotate(-6deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(16px, -72px, 0) scale(1.2) rotate(8deg);
+  }
+}
+
+/* ---------- 4. PINNED SCROLLYTELLING SLIDES, DOTS & TAP ZONES ---------- */
+.pin-slide {
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  pointer-events: none;
+}
+
+.pin-slide.is-active {
+  pointer-events: auto;
+}
+
+.pin-tap-prev,
+.pin-tap-next {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.22s ease, opacity 0.22s ease;
+}
+
+.pin-tap-prev:active {
+  background: linear-gradient(90deg, rgba(230, 197, 131, 0.12), transparent);
+}
+
+.pin-tap-next:active {
+  background: linear-gradient(270deg, rgba(230, 197, 131, 0.12), transparent);
+}
+
+.pin-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.pin-dot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  min-width: 8px;
+  min-height: 8px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: rgba(241, 234, 224, 0.34);
+  opacity: 0.65;
+  touch-action: manipulation;
+  cursor: pointer;
+  will-change: width, opacity, transform;
+  transition:
+    width 0.42s var(--ease-cinema),
+    background-color 0.3s ease,
+    opacity 0.3s ease,
+    transform 0.18s ease;
+}
+
+/* Expanded invisible touch hit-target for effortless thumb tapping */
+.pin-dot::before {
+  content: '';
+  position: absolute;
+  inset: -11px -5px;
+}
+
+.pin-dot:active {
+  transform: scale(0.86);
+}
+
+.pin-dot.active,
+.pin-dot.is-active {
+  width: 24px;
+  background: #E6C583;
+  opacity: 1;
+}
+
+/* ---------- 5. TRUMPET «ТЕМБР» — BRASS RESONANCE BLOOM ---------- */
+.trumpet-stage {
+  position: relative;
+}
+
+.valve-big {
+  touch-action: manipulation;
+  will-change: transform;
+  transition:
+    transform 0.14s var(--ease-cinema),
+    box-shadow 0.14s ease,
+    filter 0.18s ease;
+}
+
+.valve-big:active,
+.valve-big.pressed {
+  transform: translate3d(0, 6px, 0);
+  filter: brightness(1.08);
+}
+
+.bell-wave {
+  opacity: 0;
+  transform-origin: 412px 151px;
+  will-change: transform, opacity;
+}
+
+.trumpet-canvas.sounding .bell-wave {
+  animation: trumpetBellWave 0.62s var(--ease-cinema) forwards;
+}
+
+.trumpet-canvas.sounding .bell-wave:nth-of-type(2) {
+  animation-delay: 0.085s;
+}
+
+@keyframes trumpetBellWave {
+  0% {
+    opacity: 0;
+    transform: translate3d(-4px, 0, 0) scale(0.72);
+  }
+  18% {
+    opacity: 0.96;
+    transform: translate3d(2px, 0, 0) scale(0.96);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(16px, 0, 0) scale(1.48);
+  }
+}
+
+.trumpet-glow {
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.76) translate3d(0, 0, 0);
+  will-change: transform, opacity;
+  transition:
+    opacity 0.45s var(--ease-cinema),
+    transform 0.58s var(--ease-cinema);
+}
+
+.trumpet-glow.lit,
+.trumpet-canvas.sounding + .trumpet-glow {
+  opacity: 1;
+  transform: scale(1.12) translate3d(0, 0, 0);
+  animation: brassBloomPulse 0.72s var(--ease-cinema);
+}
+
+@keyframes brassBloomPulse {
+  0%   { opacity: 0.25; transform: scale(0.8) translate3d(0, 0, 0); }
+  32%  { opacity: 1; transform: scale(1.22) translate3d(0, 0, 0); }
+  100% { opacity: 0.78; transform: scale(1.06) translate3d(0, 0, 0); }
+}
+
+/* ---------- 6. TRAIN WINDOW & ANAPA WATERCOLOR JUMP ---------- */
+.train-bg {
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  animation: trainGlide 17s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite alternate;
+}
+
+@keyframes trainGlide {
+  0%   { transform: translate3d(0%, 0, 0) scale(1.02); }
+  50%  { transform: translate3d(-6.5%, -0.4%, 0) scale(1.035); }
+  100% { transform: translate3d(-12.5%, 0.2%, 0) scale(1.02); }
+}
+
+.train-window-a24 .anapa-jump-overlay {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0) scale(1.12);
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition:
+    opacity 0.5s var(--ease-cinema),
+    transform 0.65s var(--ease-cinema);
+}
+
+.train-window-a24 .anapa-jump-overlay::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: 68%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid rgba(241, 234, 224, 0.78);
+  box-shadow:
+    0 0 0 14px rgba(132, 206, 218, 0.24),
+    inset 0 0 28px rgba(241, 234, 224, 0.32);
+  opacity: 0;
+  transform: translate3d(-50%, -50%, 0) scale(0.2);
+  pointer-events: none;
+}
+
+.train-window-a24.jumping .anapa-jump-overlay {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  animation: anapaJumpBounce 0.92s var(--ease-cinema) forwards;
+}
+
+.train-window-a24.jumping .anapa-jump-overlay::after {
+  animation: anapaSplashRipple 1.25s var(--ease-cinema) 0.14s forwards;
+}
+
+@keyframes anapaJumpBounce {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(1.18);
+  }
+  38% {
+    opacity: 1;
+    transform: translate3d(0, -5px, 0) scale(0.975);
+  }
+  66% {
+    opacity: 1;
+    transform: translate3d(0, 2px, 0) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes anapaSplashRipple {
+  0% {
+    opacity: 0.92;
+    transform: translate3d(-50%, -50%, 0) scale(0.22);
+  }
+  55% {
+    opacity: 0.5;
+    transform: translate3d(-50%, -50%, 0) scale(1.25);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(1.85);
+  }
+}
+
+.subpanel {
+  animation: subpanelIn 0.42s var(--ease-cinema);
+}
+
+@keyframes subpanelIn {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* ---------- 7. ORGANIC CANDLE FLICKER (UNEVEN MULTI-STEP) ---------- */
+.candle-halo {
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: candleOrganicFlicker 4.3s ease-in-out infinite;
+}
+
+@keyframes candleOrganicFlicker {
+  0%   { opacity: 0.78; transform: translate3d(0, 0, 0) scale(0.96); }
+  11%  { opacity: 0.96; transform: translate3d(1px, -1.5px, 0) scale(1.09); }
+  19%  { opacity: 0.68; transform: translate3d(-1px, 0.5px, 0) scale(0.91); }
+  31%  { opacity: 0.92; transform: translate3d(0.5px, -1px, 0) scale(1.06); }
+  44%  { opacity: 0.84; transform: translate3d(-0.5px, 0, 0) scale(1.01); }
+  57%  { opacity: 1.00; transform: translate3d(1.5px, -2px, 0) scale(1.14); }
+  68%  { opacity: 0.72; transform: translate3d(-1.2px, 1px, 0) scale(0.93); }
+  81%  { opacity: 0.94; transform: translate3d(0.6px, -0.8px, 0) scale(1.07); }
+  91%  { opacity: 0.82; transform: translate3d(-0.4px, 0.3px, 0) scale(0.99); }
+  100% { opacity: 0.78; transform: translate3d(0, 0, 0) scale(0.96); }
+}
+
+/* ---------- 8. PHYSICAL RUBBER STAMP SLAM (ZAGS) ---------- */
+.zag-stamp {
+  opacity: 0;
+  transform: rotate(-6deg) scale(1.42) translate3d(0, 0, 0);
+  will-change: transform, opacity;
+}
+
+.zag-stamp.stamped {
+  animation: rubberStampSlam 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes rubberStampSlam {
+  0% {
+    opacity: 0;
+    transform: rotate(-8deg) scale(1.48) translate3d(0, -10px, 0);
+  }
+  26% {
+    opacity: 0.96;
+    transform: rotate(-5.5deg) scale(1.35) translate3d(0, -3px, 0);
+  }
+  56% {
+    opacity: 1;
+    transform: rotate(-3.4deg) scale(0.96) translate3d(0, 1px, 0);
+  }
+  78% {
+    opacity: 1;
+    transform: rotate(-4.3deg) scale(1.025) translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-4deg) scale(1) translate3d(0, 0, 0);
+  }
+}
+
+/* ---------- 9. 3D WARDROBE DOORS — CLOSE + ELASTIC AJAR REBOUND ---------- */
+.wardrobe-cabinet {
+  perspective: 420px;
+}
+
+.wardrobe-door {
+  will-change: transform;
+  transform-style: preserve-3d;
+  transition: transform 0.72s var(--ease-spring);
+}
+
+.wardrobe-door--l {
+  transform-origin: left center;
+  transform: rotateY(-34deg);
+}
+
+.wardrobe-door--r {
+  transform-origin: right center;
+  transform: rotateY(28deg);
+}
+
+.wardrobe-interactive.closing .wardrobe-door--l {
+  animation: wardrobeReboundLeft 0.94s var(--ease-cinema) forwards;
+}
+
+.wardrobe-interactive.closing .wardrobe-door--r {
+  animation: wardrobeReboundRight 0.94s var(--ease-cinema) forwards;
+}
+
+@keyframes wardrobeReboundLeft {
+  0%   { transform: rotateY(-34deg); }
+  32%  { transform: rotateY(0deg); }
+  44%  { transform: rotateY(-1deg); }
+  70%  { transform: rotateY(-41deg); }
+  86%  { transform: rotateY(-29deg); }
+  100% { transform: rotateY(-34deg); }
+}
+
+@keyframes wardrobeReboundRight {
+  0%   { transform: rotateY(28deg); }
+  32%  { transform: rotateY(0deg); }
+  44%  { transform: rotateY(1deg); }
+  70%  { transform: rotateY(36deg); }
+  86%  { transform: rotateY(24deg); }
+  100% { transform: rotateY(28deg); }
+}
+
+/* ---------- 10. 3D PERSPECTIVE FLIP CARDS (SECRET TALENTS) ---------- */
+.flip-card {
+  perspective: 1100px;
+  touch-action: manipulation;
+}
+
+.flip-inner {
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 0.65s var(--ease-cinema);
+}
+
+.flip-card:active .flip-inner {
+  transform: scale(0.985);
+}
+
+.flip-card.flipped .flip-inner {
+  transform: rotateY(180deg);
+}
+
+.flip-card.flipped:active .flip-inner {
+  transform: rotateY(180deg) scale(0.985);
+}
+
+.flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flip-face--back {
+  transform: rotateY(180deg);
+}
+
+/* ---------- 11. ARTIFACTS: TICKET, SKILLET STEAM, LACETTI WIPERS ---------- */
+.punch-hole {
+  transition:
+    background-color 0.28s ease,
+    border-color 0.28s ease,
+    transform 0.36s var(--ease-spring);
+}
+
+.artifact-card--ticket.punched .punch-hole {
+  animation: ticketPunchPop 0.38s var(--ease-spring) forwards;
+}
+.artifact-card--ticket.punched .punch-hole:nth-child(2) { animation-delay: 0.05s; }
+.artifact-card--ticket.punched .punch-hole:nth-child(3) { animation-delay: 0.10s; }
+.artifact-card--ticket.punched .punch-hole:nth-child(4) { animation-delay: 0.15s; }
+
+@keyframes ticketPunchPop {
+  0%   { transform: scale(1); }
+  42%  { transform: scale(1.32); }
+  100% { transform: scale(1); }
+}
+
+/* Rising organic skillet steam */
+.steam-lines {
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.artifact-card.sizzling .steam-lines {
+  animation: skilletSteamOrganic 1.45s var(--ease-cinema) forwards;
+}
+
+.artifact-card.sizzling .skillet-pan {
+  animation: skilletSizzleJitter 0.42s ease-in-out;
+}
+
+@keyframes skilletSteamOrganic {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.84) skewX(0deg);
+  }
+  20% {
+    opacity: 0.96;
+    transform: translate3d(-2px, 1px, 0) scale(0.98) skewX(-3deg);
+  }
+  58% {
+    opacity: 0.72;
+    transform: translate3d(3px, -16px, 0) scale(1.1) skewX(4deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-2px, -34px, 0) scale(1.22) skewX(-2deg);
+  }
+}
+
+@keyframes skilletSizzleJitter {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20%      { transform: translate3d(-1.5px, 0.8px, 0) rotate(-0.8deg); }
+  45%      { transform: translate3d(1.5px, -0.8px, 0) rotate(0.8deg); }
+  70%      { transform: translate3d(-1px, 0.4px, 0) rotate(-0.4deg); }
+}
+
+/* Lacetti Windshield Wipers + Radial Snow Wipe-Away */
+.wiper-arm-l {
+  transform-origin: 95px 160px;
+  will-change: transform;
+}
+
+.wiper-arm-r {
+  transform-origin: 245px 160px;
+  will-change: transform;
+}
+
+.windshield-a24.wiping .wiper-arm-l,
+.windshield-a24.wiping .wiper-arm-r {
+  animation: cinemaWiperArc 1.08s cubic-bezier(0.42, 0.04, 0.26, 1) 2;
+}
+
+@keyframes cinemaWiperArc {
+  0%   { transform: rotate(0deg); }
+  46%  { transform: rotate(-94deg); }
+  54%  { transform: rotate(-94deg); }
+  100% { transform: rotate(0deg); }
+}
+
+.windshield-a24 .snow-cover {
+  will-change: clip-path, opacity, transform;
+  clip-path: circle(140% at 50% 100%);
+  opacity: 1;
+  transition:
+    clip-path 0.96s var(--ease-velvet) 0.16s,
+    opacity 0.75s ease 0.32s;
+}
+
+.windshield-a24.cleared .snow-cover {
+  clip-path: circle(0% at 50% 100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.art-story.open {
+  animation: storyReveal 0.48s var(--ease-cinema) forwards;
+}
+
+@keyframes storyReveal {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* ---------- 12. SECRET THEATER VELVET CURTAINS ---------- */
+.curtain-overlay {
+  transition:
+    opacity 0.55s ease 0.72s,
+    visibility 0.55s ease 0.72s;
+}
+
+.curtain-cta {
+  will-change: transform, opacity;
+  transition:
+    opacity 0.42s ease,
+    transform 0.52s var(--ease-cinema);
+}
+
+.curtain-half {
+  will-change: transform;
+  transition: transform 1.28s var(--ease-velvet);
+}
+
+.curtain-half--left {
+  transform-origin: left center;
+}
+
+.curtain-half--right {
+  transform-origin: right center;
+}
+
+.secret-theater.opened .curtain-cta {
+  opacity: 0;
+  transform: translate3d(0, -10px, 0) scale(0.93);
+  pointer-events: none;
+}
+
+.secret-theater.opened .curtain-half--left {
+  transform: translate3d(-104%, 0, 0) scaleX(0.84);
+}
+
+.secret-theater.opened .curtain-half--right {
+  transform: translate3d(104%, 0, 0) scaleX(0.84);
+}
+
+.secret-theater.opened .curtain-overlay {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ---------- 13. MOOD MOSAIC CELLS (STAGGERED ENTRANCE + MICRO-SCALE) ---------- */
+.mood-cell {
+  will-change: transform, opacity;
+  animation: moodCellEnter 0.62s var(--ease-cinema) backwards;
+  transition:
+    transform 0.45s var(--ease-cinema),
+    box-shadow 0.45s ease;
+}
+
+.mood-cell:nth-child(1)  { animation-delay: 0.02s; }
+.mood-cell:nth-child(2)  { animation-delay: 0.07s; }
+.mood-cell:nth-child(3)  { animation-delay: 0.12s; }
+.mood-cell:nth-child(4)  { animation-delay: 0.17s; }
+.mood-cell:nth-child(5)  { animation-delay: 0.22s; }
+.mood-cell:nth-child(6)  { animation-delay: 0.27s; }
+.mood-cell:nth-child(7)  { animation-delay: 0.32s; }
+.mood-cell:nth-child(8)  { animation-delay: 0.37s; }
+.mood-cell:nth-child(9)  { animation-delay: 0.42s; }
+.mood-cell:nth-child(10) { animation-delay: 0.47s; }
+.mood-cell:nth-child(11) { animation-delay: 0.52s; }
+.mood-cell:nth-child(12) { animation-delay: 0.57s; }
+
+@keyframes moodCellEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.mood-cell img {
+  transition: transform 0.68s var(--ease-cinema);
+}
+
+@media (hover: hover) {
+  .mood-cell:hover {
+    transform: translate3d(0, -3px, 0) scale(1.018);
+  }
+  .mood-cell:hover img {
+    transform: scale(1.045);
+  }
+}
+
+.mood-cell:active {
+  transform: scale(0.972);
+}
+
+/* ---------- 14. TACTILE MICRO-INTERACTIONS (BUTTONS, KEYS, ENVELOPE, LIGHTBOX) ---------- */
+.cta-cinema,
+.btn-glass,
+.btn-mini-glass,
+.seg-btn,
+.mini-btn,
+.wax-seal-btn,
+.valve-pad,
+.trumpet-hotspot,
+.gp-white {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cta-cinema,
+.btn-glass,
+.mini-btn,
+.wax-seal-btn {
+  transition:
+    transform 0.22s var(--ease-cinema),
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.28s ease;
+}
+
+.cta-cinema:active,
+.btn-glass:active {
+  transform: scale(0.972);
+}
+
+.mini-btn:active {
+  transform: scale(0.9);
+}
+
+.wax-seal-btn:active {
+  transform: scale(0.92);
+}
+
+.piano-key {
+  transition:
+    transform 0.1s ease,
+    background-color 0.16s ease,
+    box-shadow 0.1s ease;
+}
+
+.piano-key:active,
+.piano-key.hit {
+  transform: translate3d(0, 4px, 0);
+}
+
+.potato-btn {
+  transition:
+    transform 0.2s var(--ease-spring),
+    background-color 0.24s ease,
+    border-color 0.24s ease;
+}
+
+.potato-btn:active {
+  transform: scale(0.9);
+}
+
+.potato-btn.peeled {
+  animation: potatoPop 0.36s var(--ease-spring);
+}
+
+@keyframes potatoPop {
+  0%   { transform: scale(0.88); }
+  55%  { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+.envelope-a24.opened .letter-open {
+  animation: letterUnfurl 0.72s var(--ease-cinema) forwards;
+}
+
+@keyframes letterUnfurl {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.lightbox {
+  transition: opacity 0.28s var(--ease-cinema);
+}
+
+.lightbox.open .lightbox__img {
+  animation: lightboxImageIn 0.36s var(--ease-cinema);
+}
+
+@keyframes lightboxImageIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ---------- 15. SCROLL REVEAL (.reveal-up) FOR NON-PINNED BLOCKS ---------- */
+.reveal-up {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  will-change: transform, opacity;
+  transition:
+    opacity 0.68s var(--ease-cinema),
+    transform 0.72s var(--ease-cinema);
+}
+
+.reveal-up.is-visible,
+.reveal-up.revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* ---------- 16. REDUCED MOTION ACCESSIBILITY ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .film-grain,
+  .train-bg,
+  .candle-halo,
+  .foot-auto.is-tapping .foot-pivot,
+  .foot-auto.is-tapping .floor-ripple {
+    animation: none !important;
+  }
+
+  .reveal-up {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .mood-cell {
+    animation: none;
+  }
+}
